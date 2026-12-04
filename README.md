@@ -2,9 +2,9 @@
 作者：科利杨curlyoung
 邮箱：curlyoung@outlook.com
 涉及领域：数学、通信、计算机、人工智能
-教育背景：北京邮电大学-电子科学与技术-博士，加泰罗尼亚理工大学-网络与电信系统-访博
-工作履历：实习(一流科技人工智能 南湖研究院光纤通信 诺基亚无线通信 航天研究院卫星通信)
-资格证书：系统架构设计师、网络规划设计师、嵌入式系统工程师；专利代理师资格证、中国注册会计师
+教育背景：北京邮电大学-电子科学与技术，加泰罗尼亚理工大学-网络与电信系统
+工作履历：某大厂至今；实习(一流科技人工智能 诺基亚无线通信 南湖研究院光纤通信 航天研究院卫星通信)
+资格证书：信息系统项目管理师、数据库工程师、嵌入式系统工程师；专利代理师、注册会计师
 ```
 
 这是一个理工学科通用项目组织模板，用于构建可发表、可复现、可迭代、可审查的人工智能赋能理工学科基础设施级工程规范。它摒弃了计算机行业项目架构的过多功能，将文档、数据、程序、结果、日志，用简单科学的方式组织在一起，对AI辅助编程极其友好。计算机赋能的理工学科从业者使用它，能使项目组织方式简单且高效。
@@ -17,7 +17,7 @@
 
 3. 阅读并理解本文件对项目结构的讲解后，将本文件中的内容删除，`README.md` 将被用于你未来项目的描述。
 
-4. 如果你使用 Codex 等 AI 工具辅助工作，将本地 `%USERPROFILE%\.codex\config.toml` 文件与此项目所提供的`config.toml`发给 AI 做对比，它能帮助你查找自己的 Codex 是否设置有不合理的地方，比如未合理安装工作空间等问题。尤其是将其中 Git 自动管理的部分加入到你的配置文件中，这能使得你的版本管理清晰且省心。
+4. 如果你使用 Codex 等 AI 工具辅助工作，将本地 `%USERPROFILE%\.codex\config.toml` 文件与此项目所提供的`config.toml`做对比，自查 Codex 设置是否合理，比如未合理安装工作空间等问题。尤其是将其中 Git 自动管理的部分加入到你的配置文件中，这能使得你的版本管理清晰且省心。
 
    ```tom
    git-pull-request-merge-method = "squash"
@@ -38,13 +38,11 @@
 
 ```
 <repository root>/
-│
 ├── AGENTS.md
 ├── README.md
 ├── .gitignore
 ├── environment.yml
-│
-├── code/		# 源码区
+├── code/
 │   ├── task<id>_<entry_name>.m
 │   ├── task<id>_<entry_name>.py
 │   ├── task<id>_<entry_name>.yaml
@@ -69,22 +67,17 @@
 │       └── test/
 │           ├── test_<entry_name>.m
 │           └── output/
-│
-├── data/		# 数据区
+├── data/
 │   ├── external/
 │   ├── experiment/
 │   ├── simulation/
 │   └── processed/
-│
-├── docs/		# 文档区
+├── docs/
 │   ├── <entry_name>.md
 │   ├── task/
 │   │   └── task<id>_<entry_name>.md
 │   └── reference/
-│       ├── <entry_name>.pdf
-│       └── <entry_name>.docx
-│
-└── result/	# 结果区
+└── result/
     └── task<id>_<entry_name>/
         ├── logs/
         ├── metadata.yaml
@@ -96,13 +89,11 @@
             └── <entry_name>.png
 ```
 
-`environment.yml` 用于描述 conda + pip 环境依赖。
-
 `README.md` 用于描述项目说明、参考链接、复现步骤等项目的概述。
 
 `.gitignore` 是 Git 的忽略规则文件，用于告诉 Git 哪些文件或目录纳入版本控制。
 
-`.git/` 是 Git 元数据目录，用于保存项目版本历史、分支、提交记录、暂存区状态、远程仓库配置等信息。
+`environment.yml` 用于描述 conda + pip 环境依赖。
 
 `AGENTS.md` 为 Codex 提供随仓库生效的项目指导，这是本项目的关键设计，具体内容如下：
 

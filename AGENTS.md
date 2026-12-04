@@ -15,12 +15,10 @@ Modifying rules in AGENTS.md is not allowed.
 
 ```
 <repository root>/
-│
 ├── AGENTS.md
 ├── README.md
 ├── .gitignore
 ├── environment.yml
-│
 ├── code/
 │   ├── task<id>_<entry_name>.m
 │   ├── task<id>_<entry_name>.py
@@ -46,19 +44,16 @@ Modifying rules in AGENTS.md is not allowed.
 │       └── test/
 │           ├── test_<entry_name>.m
 │           └── output/
-│
 ├── data/
 │   ├── external/
 │   ├── experiment/
 │   ├── simulation/
 │   └── processed/
-│
 ├── docs/
 │   ├── <entry_name>.md
 │   ├── task/
 │   │   └── task<id>_<entry_name>.md
 │   └── reference/
-│
 └── result/
     └── task<id>_<entry_name>/
         ├── logs/
