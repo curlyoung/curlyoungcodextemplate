@@ -4,7 +4,7 @@
 
 <h1 align="center">Curlyoung Codex Template</h1>
 
-<p align="center">面向 AI 辅助科研与工程实践的 Python 项目模板</p>
+<p align="center">面向智能体辅助科研与工程实践的 Python 项目模板</p>
 
 <p align="center">
   <a href="pyproject.toml"><img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-2456CF?logo=python&amp;logoColor=white"></a>
@@ -20,7 +20,9 @@
   <a href="AGENTS.md">智能体协作规范</a>
 </p>
 
-从一张实验图表回到生成它的代码，需要找到对应的脚本、参数和运行环境。这个模板用同一个任务名关联源码、配置、文档和结果，方便研究者与 AI 编程助手一起复现实验、审查结果和迭代方法。
+这是一个理工学科通用项目组织模板，用于构建可发表、可复现、可迭代、可审查的人工智能赋能理工学科基础设施级工程规范。
+
+它摒弃了计算机行业项目架构的过多功能，将文档、数据、程序、结果、日志，用简单科学的方式组织在一起。这个模板用同一个任务名关联源码、配置、文档和结果，对 AI 辅助编程极其友好。计算机赋能的理工学科从业者使用它，能使项目组织方式简单且高效。
 
 ## 快速开始
 
