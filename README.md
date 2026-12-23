@@ -2,7 +2,7 @@
   <img src="docs/logo.png" width="120" alt="Curlyoung 标志">
 </p>
 
-<h1 align="center">Curlyoung Codex Template</h1>
+<h1 align="center">Curlyoung Agent Template</h1>
 
 <p align="center">面向智能体辅助科研与工程实践的 Python 项目模板</p>
 
