@@ -11,62 +11,36 @@
 
 # 使用方法
 
-1. 下载此项目，将顶层目录修改为你希望命名的项目名，推荐使用 lower_snake_case 小蛇形命名法。
-
-2. 使用 Conda 创建供该项目使用的同名的环境，将 `AGENTS.md` 中唯一的 `template` 字样修改为项目名。
-
-3. 阅读并理解本文件对项目结构的讲解后，将本文件中的内容删除，`README.md` 将被用于你未来项目的描述。
-
-4. 如果你使用 Codex 等 AI 工具辅助工作，将本地 `%USERPROFILE%\.codex\config.toml` 文件与此项目所提供的`config.toml`做对比，自查 Codex 设置是否合理，比如未合理安装工作空间等问题。尤其是将其中 Git 自动管理的部分加入到你的配置文件中，这能使得你的版本管理清晰且省心。
-
-   ```tom
-   git-pull-request-merge-method = "squash"
-   git-commit-instructions = """
-   Use Conventional Commits: <type>(<scope>): <summary>
-   Allowed types: feat, fix, docs, refactor, perf, test, chore, ci, build.
-   Use concise English summaries in imperative mood.
-   Keep the summary under 72 characters.
-   Use a scope when the affected module is clear.
-   Suggested scopes: python, matlab, test, docs, task, result, git.
-   Use chore(git) for .gitignore or repository-maintenance changes.
-   Do not use vague messages such as "update files", "fix code", or "changes"."""
-   ```
-
-5. 如果你的项目需要 MATLAB 或 Python 之外的编程语言，在 `\code\` 路径下新建相应的目录存放源码。
+1. 下载此项目，将顶层目录修改为你希望命名的项目名。
+2. 将 `pyproject.toml` 中的项目名称修改为实际项目名。
+3. 在项目根目录执行 `uv sync`，创建 Python 虚拟环境并安装依赖。
+4. 理解项目结构的讲解后，将本文件中的内容删除，`README.md` 将被智能体用于写入你未来项目的记忆。
 
 # 项目结构
 
+本项目在 `uv init` 创建的项目结构基础上扩展而来。
+
 ```
 <repository root>/
-├── AGENTS.md
-├── README.md
+├── .venv/
 ├── .gitignore
-├── environment.yml
-├── code/
-│   ├── task<id>_<entry_name>.m
+├── .python-version
+├── pyproject.toml
+├── README.md
+├── uv.lock
+├── LICENSE
+├── AGENTS.md
+├── src/
 │   ├── task<id>_<entry_name>.py
 │   ├── task<id>_<entry_name>.yaml
-│   ├── python/
-│   │   ├── pyproject.toml
-│   │   ├── <entry_name>.py
-│   │   └── <entry_name>/
-│   │   │   ├── __init__.py
-│   │   │   └── <entry_name>.py
-│   │   ├── config/
-│   │   │   └── <entry_name>.yaml
-│   │   └── test/
-│   │       ├── test_<entry_name>.py
-│   │       └── output/
-│   └── matlab/
-│       ├── mproject.prj
-│       ├── <entry_name>.m
-│       ├── +<entry_name>/
-│       │   └── <entry_name>.m
-│       ├── config/
-│       │   └── <entry_name>.yaml
-│       └── test/
-│           ├── test_<entry_name>.m
-│           └── output/
+│   ├── <entry_name>.py
+│   ├── <entry_name>/
+│   │   ├── __init__.py
+│   │   └── <entry_name>.py
+│   └── config/
+│       └── <entry_name>.yaml
+├── tests/
+│   └── test_<entry_name>.py
 ├── data/
 │   ├── external/
 │   ├── experiment/
@@ -89,13 +63,54 @@
             └── <entry_name>.png
 ```
 
-`README.md` 用于描述项目说明、参考链接、复现步骤等项目的概述。
+`.gitignore` 是 git 的忽略规则文件，用于指定 git 应忽略的未跟踪文件和目录。
 
-`.gitignore` 是 Git 的忽略规则文件，用于告诉 Git 哪些文件或目录纳入版本控制。
+`.python-version` 用于指定项目使用的 python 解释器版本。
 
-`environment.yml` 用于描述 conda + pip 环境依赖。
+`pyproject.toml` 用于声明项目元数据、python 版本要求、依赖和工具配置。
 
-`AGENTS.md` 为 Codex 提供随仓库生效的项目指导，这是本项目的关键设计，具体内容如下：
+`README.md` 用于智能体描述项目说明、参考链接、复现步骤等项目和用户对话相关的记忆。
+
+`uv.lock` 由 uv 自动生成，用于锁定项目依赖的版本。
+
+`AGENTS.md` 为智能体提供项目结构、开发流程和验证方式等方面的指导。
+
+## `src/` 源码区
+
+```
+src/
+├── task<id>_<entry_name>.py
+├── task<id>_<entry_name>.yaml
+├── <entry_name>.py
+├── <entry_name>/
+│   ├── __init__.py
+│   └── <entry_name>.py
+└── config/
+    └── <entry_name>.yaml
+```
+
+**此区域设计目标：作为项目的统一任务入口，让模型、算法、逻辑实现为可组合、复用、测试的模块化系统。**
+
+`src/` 目录下放置任务运行脚本与配置文件。`src/task<id>_<entry_name>.py` 调用功能源码，`src/task<id>_<entry_name>.yaml` 声明任务需求参数。
+
+`src/<entry_name>.py` 和 `src/<entry_name>/` 为独立模块和源码目录。
+
+`src/config/` 存放频繁复用的配置文件，默认配置于源码定义中指定。
+
+任务执行时，将模块默认参数、任务配置和运行时覆盖参数合并，得到最终生效的完整配置，保存至 `result/task<id>_<entry_name>/resolvedconfig.yaml`。
+
+## `tests/` 测试区
+
+```
+tests/
+└── test_<entry_name>.py
+```
+
+**此区域设计目标：集中管理测试程序，独立验证源码模块。**
+
+`tests/test_<entry_name>.py` 存放对应模块的测试程序。测试需要临时文件时，使用 pytest 提供的 `tmp_path`。
+
+智能体执行代码修改或验证任务时，优先使用项目已有测试和开发工具链。根据任务需求选择单元测试、冒烟测试、回归测试等验证方式；对于复杂模块，可增加静态检查、覆盖率分析或性能测试。
 
 ## `data/` 数据区
 
@@ -127,9 +142,9 @@ docs/
 └── reference/
 ```
 
-**此区域设计目标：作为 Codex 和开发者理解项目与实施开发的依据。** `docs/reference/` 不纳入版本控制。
+**此区域设计目标：作为智能体和开发者理解项目与实施开发的依据。** `docs/reference/` 不纳入版本控制。
 
-`docs/` 放置供 Codex 理解项目的 Markdown 文档。
+`docs/` 放置供智能体理解项目的 Markdown 文档。
 
 `docs/task/` 放置任务文档 `task<id>_<entry_name>.md`，描述任务的设计方案，源码区同名任务脚本执行后，将结果、分析结论及相关记录追加至相应文档。
 
@@ -163,62 +178,3 @@ result/
 `result/task<id>_<entry_name>/metrics/` 放置数值产出，结构信息保存为 `<entry_name>.yaml` 文件，表格信息保存为 `<entry_name>.csv` 文件。
 
 `result/task<id>_<entry_name>/figures/` 放置图片产出。
-
-## `code/` 源码区
-
-```
-code/
-├── task<id>_<entry_name>.m
-├── task<id>_<entry_name>.py
-├── task<id>_<entry_name>.yaml
-├── python/
-│   ├── pyproject.toml
-│   ├── <entry_name>.py
-│   └── <entry_name>/
-│   │   ├── __init__.py
-│   │   └── <entry_name>.py
-│   ├── config/
-│   │   └── <entry_name>.yaml
-│   └── test/
-│       ├── test_<entry_name>.py
-│       └── output/
-└── matlab/
-    ├── mproject.prj
-    ├── <entry_name>.m
-    ├── +<entry_name>/
-    │   └── <entry_name>.m
-    ├── config/
-    │   └── <entry_name>.yaml
-    └── test/
-        ├── test_<entry_name>.m
-        └── output/
-```
-
-**此区域设计目标：作为项目的统一任务入口，让模型、算法、逻辑实现为可组合、复用、测试的模块化系统。**`code/python/test/output/` 和 `code/matlab/test/output/` 不纳入版本控制。
-
-`code/` 根目录下放置任务运行脚本与任务配置文件。`code/task<id>_<entry_name>.py` 与 `code/task<id>_<entry_name>.m` 调用功能源码，`code/task<id>_<entry_name>.yaml` 声明任务需求参数。
-
-`code/python/pyproject.toml` 用于管理 Python 项目的构建配置。
-
-`code/python/<entry_name>/` 为 Python package 源码目录，通过 editable 模式安装。
-
-`code/matlab/mproject.prj` 用于定义 MATLAB 工程结构、路径配置、启动环境和工程任务管理。
-
-`code/matlab/+<entry_name>/` 为 MATLAB package 源码目录，通过 package 命名空间组织可复用算法模块和函数接口。
-
-`code/python/config/<entry_name>.yaml` 与 `code/matlab/config/<entry_name>.yaml` 指代频繁复用的配置文件，默认配置于源码定义中指定。
-
-任务运行完毕将任务需求参数、模块默认参数以及运行过程中的覆盖参数记录为任务生效的完整配置信息，置于 `result/task<id>_<entry_name>/` 目录下。 
-
-`code/python/test/` 与 `code/matlab/test/` 放置测试程序，子目录 `code/python/test/output/` 与 `code/matlab/test/output/` 放置测试输出内容。
-
-所有任务脚本和测试命令均从 `<repository root>/` 执行，执行命令样例如下：
-
-```
-conda run -n <env_name> python code/task<id>_<entry_name>.py
-matlab -batch "run('code/task<id>_<entry_name>.m')"
-conda run -n <env_name> python -m pytest code/python/test/test_<entry_name>.py
-matlab -batch "run('code/matlab/test/test_<entry_name>.m')"
-```
-
-Codex 执行代码修改或验证任务时，优先使用项目已有测试和开发工具链。根据任务需求选择单元测试、冒烟测试、回归测试等验证方式；对于复杂模块，可增加静态检查、覆盖率分析或性能测试。

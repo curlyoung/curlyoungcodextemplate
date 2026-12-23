@@ -1,49 +1,42 @@
 Modifying rules in AGENTS.md is not allowed.
 
-# Conda
+# uv
 
-* Never rely on `conda activate`.
-* Do not invoke Python interpreters or Python-installed CLI tools directly.
-* Run Python-related commands through the repository-specific `conda run` command.
-* Record every required dependency change in the repository's `environment.yml`.
-* This repository uses the Conda environment `<env_name> = template`.
+* Run all project commands from the repository root.
+* Never rely on manual virtual environment activation.
+* Use `uv run` for Python interpreters and Python-installed CLI tools. Do not invoke them directly.
+* Use `uv add` and `uv remove` for runtime dependencies.
+* Use `uv add --dev` and `uv remove --dev` for development dependencies.
+* Record all required dependencies in `pyproject.toml`.
+* Keep `uv.lock` synchronized with `pyproject.toml`. Never edit the lockfile manually.
+* Use `uv sync` to create or synchronize the project environment. Use `uv sync --locked` to reproduce a committed environment without changing the lockfile.
+* Commit `pyproject.toml`, `uv.lock`, and `.python-version`.
 
 # Repository Structure Specification
 
-* All paths are relative to the `<repository root>/`.
-* The placeholder `<entry_name>` indicates that at least one file or directory of this type exists here.
+All paths are relative to the repository root. Replace `<id>` with the task identifier and `<entry_name>` with a descriptive name. Use the same task name for the script, configuration, document, and result directory.
 
 ```
 <repository root>/
-├── AGENTS.md
-├── README.md
+├── .venv/
 ├── .gitignore
-├── environment.yml
-├── code/
-│   ├── task<id>_<entry_name>.m
+├── .python-version
+├── pyproject.toml
+├── README.md
+├── uv.lock
+├── LICENSE
+├── AGENTS.md
+├── src/
 │   ├── task<id>_<entry_name>.py
 │   ├── task<id>_<entry_name>.yaml
-│   ├── python/
-│   │   ├── pyproject.toml
-│   │   ├── <entry_name>.py
-│   │   └── <entry_name>/
-│   │   │   ├── __init__.py
-│   │   │   └── <entry_name>.py
-│   │   ├── config/
-│   │   │   └── <entry_name>.yaml
-│   │   └── test/
-│   │       ├── test_<entry_name>.py
-│   │       └── output/
-│   └── matlab/
-│       ├── mproject.prj
-│       ├── <entry_name>.m
-│       ├── +<entry_name>/
-│       │   └── <entry_name>.m
-│       ├── config/
-│       │   └── <entry_name>.yaml
-│       └── test/
-│           ├── test_<entry_name>.m
-│           └── output/
+│   ├── <entry_name>.py
+│   ├── <entry_name>/
+│   │   ├── __init__.py
+│   │   └── <entry_name>.py
+│   └── config/
+│       └── <entry_name>.yaml
+├── tests/
+│   └── test_<entry_name>.py
 ├── data/
 │   ├── external/
 │   ├── experiment/
@@ -66,54 +59,42 @@ Modifying rules in AGENTS.md is not allowed.
             └── <entry_name>.png
 ```
 
+* `.venv/` contains the local Python virtual environment.
+* `.gitignore` specifies which untracked files and directories Git should ignore.
+* `.python-version` specifies the Python interpreter version.
+* `pyproject.toml` defines project metadata, Python version requirements, dependencies, and tool settings.
+* `README.md` records the project overview, references, reproduction steps, and relevant context from discussions with the user.
+* `uv.lock` records the dependency versions resolved by uv.
+* `LICENSE` specifies the project license.
+* `AGENTS.md` guides agents on repository structure, development workflows, and verification.
+
+## `src/`
+
+* Use `src/task<id>_<entry_name>.py` as the task entry point. Declare task parameters in `src/task<id>_<entry_name>.yaml`.
+* Organize reusable models, algorithms, and application logic into modules (`src/<entry_name>.py`) or packages (`src/<entry_name>/`).
+* Define defaults in source code and store frequently reused YAML configurations in `src/config/`.
+
+## `tests/`
+
+* Place each module's tests in `tests/test_<entry_name>.py`. Use pytest's `tmp_path` fixture when a test needs temporary files.
+* Prefer the project's existing test framework and development tools. Choose unit, smoke, or regression tests appropriate to the change. For complex modules, consider static analysis, code coverage, or performance checks.
+
 ## `data/`
 
-* `data/external/` contains source data obtained from external sources.
-* `data/experiment/` contains source data collected from experiments.
-* `data/simulation/` contains source data generated from simulations.
-* `data/processed/` contains derived data produced by processing source data for direct use by the project.
+* Keep data separate from source code.
+* Store external source data in `data/external/`, experimental measurements in `data/experiment/`, and simulation outputs used as source data in `data/simulation/`.
+* Store derived datasets ready for project use in `data/processed/`.
 
 ## `docs/`
 
-* `docs/` contains Markdown documentation for Codex project understanding.
-* `docs/task/` contains task documents `task<id>_<entry_name>.md` describing task designs. After execution of corresponding task scripts in the source code area, results, analysis conclusions, and related records are appended to these documents.
-* `docs/reference/` contains unprocessed reference documents used for project planning and task document preparation.
+* Keep project documentation in Markdown under `docs/`.
+* Describe the design of each task in `docs/task/task<id>_<entry_name>.md`. After running the task, append results, conclusions, and relevant execution notes to that document.
+* Store original reference materials for project planning and task documentation in `docs/reference/`.
 
 ## `result/`
 
-* `result/task<id>_<entry_name>/` contains execution artifacts generated by the corresponding task scripts in the source code area.
-* `result/task<id>_<entry_name>/logs/` contains task execution logs.
-* `result/task<id>_<entry_name>/metadata.yaml` records the runtime environment information of the task.
-* `result/task<id>_<entry_name>/resolvedconfig.yaml` records the complete resolved configuration used for the task execution.
-* `result/task<id>_<entry_name>/metrics/` contains numerical output. Structured data is stored in `<entry_name>.yaml` files, while tabular data is stored in `<entry_name>.csv` files.
-* `result/task<id>_<entry_name>/figures/` contains generated figures. 
+Store execution artifacts in `result/task<id>_<entry_name>/`.
 
-## `code/`
-
-* The `code/` directory at the repository root contains task execution scripts and task configuration files.
-
-* `code/task<id>_<entry_name>.py` and `code/task<id>_<entry_name>.m` are task entry scripts that invoke functional source code, while `code/task<id>_<entry_name>.yaml` declares task-specific requirements and runtime parameters.
-
-* `code/python/pyproject.toml` manages the Python project build configuration.
-
-* `code/python/<entry_name>/` is the Python package source directory, which is installed in editable mode.
-
-* `code/matlab/mproject.prj` defines the MATLAB project structure, path configuration, startup environment, and project task management.
-
-* `code/matlab/+<entry_name>/` is the MATLAB package source directory, where reusable algorithm modules and function interfaces are organized through package namespaces.
-
-* `code/python/config/<entry_name>.yaml` and `code/matlab/config/<entry_name>.yaml` are configuration files intended for frequent reuse, while default configurations are specified in the source code.
-
-* After task execution, the task-specific parameters, module default parameters, and runtime override parameters are consolidated into the complete effective configuration used for the execution. The generated configuration is stored under `result/task<id>_<entry_name>/`.
-
-* `code/python/test/` and `code/matlab/test/` contain test programs. Test output are stored in `code/python/test/output/` and `code/matlab/test/output/`, respectively.
-
-* All task scripts and test commands must be executed from `<repository root>`. Example commands are shown below:
-
-  ```bash
-  conda run -n <env_name> python code/task<id>_<entry_name>.py
-  matlab -batch "run('code/task<id>_<entry_name>.m')"
-  conda run -n <env_name> python -m pytest code/python/test/test_<entry_name>.py
-  matlab -batch "run('code/matlab/test/test_<entry_name>.m')"
-
-* When modifying code or performing validation tasks, Codex should prioritize the existing project test framework and development toolchain.
+* Write execution logs to `logs/` and runtime environment information to `metadata.yaml`.
+* Merge module defaults, task parameters, and runtime overrides. Save the complete effective configuration in `resolvedconfig.yaml`.
+* Store structured metrics as YAML and tabular metrics as CSV in `metrics/`. Save figures as PNG files in `figures/`.

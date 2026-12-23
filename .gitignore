@@ -170,58 +170,19 @@ site/
 
 # =============================================================================
 
-# MATLAB and Simulink
-
-# =============================================================================
-
-# Autosave and backup files
-
-*.asv
-*.m~
-*.autosave
-*.slx.r*
-*.mdl.r*
-*.bak
-
-# MATLAB P-code and compiled MEX files
-
-*.p
-*.mex*
-
-# Packaged MATLAB apps, toolboxes, and deployment archives
-
-*.mlappinstall
-*.mltbx
-*.ctf
-
-# Generated MATLAB help-search files
-
-helpsearch*/
-
-# Simulink and MATLAB code-generation artifacts
-
-slprj/
-sccprj/
-codegen/
-*.slxc
-
-# MATLAB Drive marker
-
-.MATLABDriveTag
-
-# =============================================================================
-
 # Project-local configuration and secrets
 
 # =============================================================================
 
 # Do not commit machine-specific configurations or credentials.
 
-configs/local/
-configs/*.local.yaml
-configs/*.local.yml
-configs/*.local.json
-configs/*.local.toml
+*.bak
+
+/src/config/local/
+/src/config/*.local.yaml
+/src/config/*.local.yml
+/src/config/*.local.json
+/src/config/*.local.toml
 
 # =============================================================================
 # Project data
@@ -254,25 +215,3 @@ data/**
 docs/reference/**
 !docs/reference/
 !docs/reference/.gitkeep
-
-
-# =============================================================================
-# Python test outputs
-# =============================================================================
-# Ignore generated Python test output files.
-# Keep only the top-level .gitkeep file to preserve the outputs directory.
-
-code/python/test/output/**
-!code/python/test/output/
-!code/python/test/output/.gitkeep
-
-
-# =============================================================================
-# MATLAB test outputs
-# =============================================================================
-# Ignore generated MATLAB test output files.
-# Keep only the top-level .gitkeep file to preserve the outputs directory.
-
-code/matlab/test/output/**
-!code/matlab/test/output/
-!code/matlab/test/output/.gitkeep
