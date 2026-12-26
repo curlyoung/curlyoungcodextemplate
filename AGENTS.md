@@ -70,7 +70,7 @@ All paths are relative to the repository root. Replace `<id>` with the task iden
 
 ## `src/`
 
-* Use `src/task<id>_<entry_name>.py` as the task entry point. Declare task parameters in `src/task<id>_<entry_name>.yaml`.
+* Use `src/task<id>_<entry_name>.py` as the task entry point. 
 * Organize reusable models, algorithms, and application logic into modules (`src/<entry_name>.py`) or packages (`src/<entry_name>/`).
 * Define defaults in source code and store frequently reused YAML configurations in `src/config/`.
 
